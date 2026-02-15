@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Task Trail — Advanced To‑Do & Task Management</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="taskTrail.css">
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <h1><i class="fas fa-tasks logo"></i> Task Trail</h1>
+      <div class="header-controls">
+        <button id="themeToggle" class="icon-btn" title="Toggle theme">
+          <i class="fas fa-moon"></i>
+        </button>
+        <button id="focusModeBtn" class="btn-secondary">
+          <i class="fas fa-crosshairs"></i> Focus Mode
+        </button>
+        <button id="newTaskBtn" class="btn">
+          <i class="fas fa-plus"></i> New Task
+        </button>
+      </div>
+    </header>
+
+    <!-- Stats -->
+    <div class="stats">
+      <div class="card">
+        <div class="label">Total Tasks</div>
+        <div class="value" id="total">0</div>
+        <div class="subvalue" id="totalSub">0 overdue</div>
+      </div>
+      <div class="card">
+        <div class="label">Completed</div>
+        <div class="value" id="completed">0</div>
+        <div class="subvalue" id="completedSub">Today: 0</div>
+      </div>
+      <div class="card">
+        <div class="label">Pending</div>
+        <div class="value" id="pending">0</div>
+        <div class="subvalue" id="pendingSub">Due today: 0</div>
+      </div>
+      <div class="card">
+        <div class="label">Completion Rate</div>
+        <div class="value" id="rate">0%</div>
+        <div class="subvalue" id="streak">Current streak: 0 days</div>
+      </div>
+    </div>
+
+    <!-- View Controls -->
+    <div class="view-controls">
+      <button class="view-btn active" data-view="list">
+        <i class="fas fa-list"></i> List
+      </button>
+      <button class="view-btn" data-view="kanban">
+        <i class="fas fa-columns"></i> Kanban
+      </button>
+      <button class="view-btn" data-view="calendar">
+        <i class="fas fa-calendar"></i> Calendar
+      </button>
+    </div>
+
+    <!-- Add Task -->
+    <div class="card" style="margin-bottom: 20px;">
+      <div class="add-task" id="addRow">
+        <input id="taskInput" class="input" placeholder="Task name...">
+        <select id="prioritySelect" class="select">
+          <option value="High">High Priority</option>
+          <option value="Medium" selected>Medium Priority</option>
+          <option value="Low">Low Priority</option>
+        </select>
+        <select id="categorySelect" class="select">
+          <option value="Personal">Personal</option>
+          <option value="Work">Work</option>
+          <option value="Study">Study</option>
+          <option value="Health">Health</option>
+          <option value="Finance">Finance</option>
+        </select>
+        <input id="dueInput" class="input" type="date">
+        <input id="timeEstimate" class="input" type="number" min="1" placeholder="Time (min)">
+      </div>
+      <div style="display: flex; gap: 10px; margin-top: 12px;">
+        <button id="addBtn" class="btn">
+          <i class="fas fa-plus"></i> Add Task
+        </button>
+        <button id="clearBtn" class="btn-secondary">
+          <i class="fas fa-trash"></i> Clear Completed
+        </button>
+        <div class="search-container">
+          <input id="search" class="search" placeholder="Search tasks...">
+          <i class="fas fa-search search-icon"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filters & Controls -->
+    <div class="controls">
+      <div class="chip active" id="filterAll">
+        <i class="fas fa-layer-group"></i> All
+      </div>
+      <div class="chip" id="filterPending">
+        <i class="fas fa-clock"></i> Pending
+      </div>
+      <div class="chip" id="filterCompleted">
+        <i class="fas fa-check-circle"></i> Completed
+      </div>
+      <div class="chip" id="filterToday">
+        <i class="fas fa-calendar-day"></i> Today
+      </div>
+      <div class="chip" id="filterOverdue">
+        <i class="fas fa-exclamation-circle"></i> Overdue
+      </div>
+      <div style="flex: 1"></div>
+      <div class="chip" id="sortBtn">
+        <i class="fas fa-sort"></i> Sort: New → Old
+      </div>
+    </div>
+
+    <!-- List View -->
+    <div class="list" id="taskList"></div>
+
+    <!-- Kanban View -->
+    <div class="kanban" id="kanbanView">
+      <div class="kanban-column">
+        <div class="kanban-header">To Do</div>
+        <div class="kanban-tasks" id="kanbanTodo"></div>
+      </div>
+      <div class="kanban-column">
+        <div class="kanban-header">In Progress</div>
+        <div class="kanban-tasks" id="kanbanProgress"></div>
+      </div>
+      <div class="kanban-column">
+        <div class="kanban-header">Completed</div>
+        <div class="kanban-tasks" id="kanbanCompleted"></div>
+      </div>
+    </div>
+
+    <!-- Calendar View -->
+    <div class="calendar" id="calendarView">
+      <div class="calendar-header">
+        <button id="prevMonth" class="icon-btn">
+          <i class="fas fa-chevron-left"></i>
+        </button>
+        <h3 id="currentMonth">June 2023</h3>
+        <button id="nextMonth" class="icon-btn">
+          <i class="fas fa-chevron-right"></i>
+        </button>
+      </div>
+      <div class="calendar-grid" id="calendarGrid"></div>
+    </div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="empty" style="display:none">
+      <div class="empty-icon">
+        <i class="fas fa-clipboard-list"></i>
+      </div>
+      <h3>No tasks yet</h3>
+      <p>Add your first task to get started with Task Trail</p>
+    </div>
+  </div>
+
+  <!-- Focus Mode -->
+  <div class="focus-mode" id="focusMode">
+    <div class="focus-task">
+      <h2 id="focusTaskTitle">No task selected</h2>
+      <p id="focusTaskDescription"></p>
+    </div>
+    <div class="timer" id="timer">25:00</div>
+    <div class="timer-controls">
+      <button class="btn" id="startTimer">
+        <i class="fas fa-play"></i> Start
+      </button>
+      <button class="btn-secondary" id="pauseTimer">
+        <i class="fas fa-pause"></i> Pause
+      </button>
+      <button class="btn-secondary" id="resetTimer">
+        <i class="fas fa-redo"></i> Reset
+      </button>
+      <button class="btn-secondary" id="exitFocus">
+        <i class="fas fa-times"></i> Exit
+      </button>
+    </div>
+    <div class="timer-settings">
+      <span>Set timer (minutes):</span>
+      <input type="number" id="timerMinutes" class="timer-input" min="1" max="120" value="25">
+      <button class="btn-secondary" id="applyTimer">
+        Apply
+      </button>
+    </div>
+  </div>
+
+  <!-- Task Detail Modal -->
+  <div class="modal" id="taskModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalTitle">Task Details</h3>
+        <button class="icon-btn" id="closeModal">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div style="margin-bottom: 16px;">
+          <label for="modalTaskTitle" style="display: block; margin-bottom: 6px; font-weight: 600;">Title</label>
+          <input type="text" id="modalTaskTitle" class="input" style="width: 100%;">
+        </div>
+        <div style="margin-bottom: 16px;">
+          <label for="modalTaskDescription"
+            style="display: block; margin-bottom: 6px; font-weight: 600;">Description</label>
+          <textarea id="modalTaskDescription" class="textarea" rows="3" style="width: 100%;"></textarea>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+          <div>
+            <label for="modalTaskPriority"
+              style="display: block; margin-bottom: 6px; font-weight: 600;">Priority</label>
+            <select id="modalTaskPriority" class="select" style="width: 100%;">
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+          <div>
+            <label for="modalTaskCategory"
+              style="display: block; margin-bottom: 6px; font-weight: 600;">Category</label>
+            <select id="modalTaskCategory" class="select" style="width: 100%;">
+              <option value="Personal">Personal</option>
+              <option value="Work">Work</option>
+              <option value="Study">Study</option>
+              <option value="Health">Health</option>
+              <option value="Finance">Finance</option>
+            </select>
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+          <div>
+            <label for="modalTaskDue" style="display: block; margin-bottom: 6px; font-weight: 600;">Due Date</label>
+            <input type="date" id="modalTaskDue" class="input" style="width: 100%;">
+          </div>
+          <div>
+            <label for="modalTaskTime" style="display: block; margin-bottom: 6px; font-weight: 600;">Time Estimate
+              (min)</label>
+            <input type="number" id="modalTaskTime" class="input" style="width: 100%;" min="1">
+          </div>
+        </div>
+        <div style="margin-bottom: 16px;">
+          <label style="display: block; margin-bottom: 6px; font-weight: 600;">Subtasks</label>
+          <div id="modalSubtasks">
+            <!-- Subtasks will be added here -->
+          </div>
+          <button class="btn-secondary" id="addSubtask" style="margin-top: 8px;">
+            <i class="fas fa-plus"></i> Add Subtask
+          </button>
+        </div>
+        <div style="margin-bottom: 16px;">
+          <label style="display: block; margin-bottom: 6px; font-weight: 600;">Recurrence</label>
+          <select id="modalTaskRecurrence" class="select" style="width: 100%;">
+            <option value="none">No Recurrence</option>
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="cancelModal">Cancel</button>
+        <button class="btn" id="saveModal">Save Task</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast">
+    <i class="fas fa-check-circle"></i>
+    <span id="toastMessage">Task deleted successfully</span>
+  </div>
+  <script src="taskTrail.js"></script>
+</body>
+
+</html>
